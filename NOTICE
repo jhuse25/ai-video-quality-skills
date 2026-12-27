@@ -54,6 +54,6 @@ its own license. The torchaudio VOXPOPULI models it uses by default for Spanish,
 French, German and Italian are published under CC BY-NC 4.0 (non-commercial):
 https://docs.pytorch.org/audio/2.8/generated/torchaudio.pipelines.VOXPOPULI_ASR_BASE_10K_ES.html
 
-voice-cut-check accepts --align-model to use another one. For Spanish,
-jonatasgrosman/wav2vec2-large-xlsr-53-spanish is Apache-2.0 (not tested here). This is a pointer, not
-legal advice.
+For Spanish, voice-cut-check uses jonatasgrosman/wav2vec2-large-xlsr-53-spanish
+(Apache-2.0) instead. For the other languages, --align-model picks another one.
+This is a pointer, not legal advice.

@@ -37,9 +37,13 @@ there. On a 117 s recording with 153 words, 25 words fell on "silence" with fast
 
 ## Limits
 
-- **Model license.** The alignment model depends on the language. WhisperX's default for Spanish, French,
-  German and Italian is non-commercial (CC BY-NC 4.0). For paid work pass `--align-model` with one whose
-  license fits. See `NOTICE`.
+- **Model license.** The alignment model depends on the language. Spanish uses an Apache-2.0 model here
+  (1.26 GB download). WhisperX's default for French, German and Italian is non-commercial (CC BY-NC 4.0):
+  for paid work pass `--align-model` with one whose license fits. See `NOTICE`.
+- On five Spanish recordings (3 voices, about 4.5 min, run on CPU) each Spanish model raised 1 false alarm on normal
+  cuts, and both flagged every deliberately bad cut. Other languages were not measured.
+- A very quiet recording makes auto-editor remove real speech. If most words show as clipped, normalize the
+  volume first.
 - A word missing from the transcript cannot be checked. Words without timing, often numbers, are listed
   as not checked and do not turn the result RED. If no word has timing, the script exits with an error.
 - Do not use it for lyrics. On one song, alignment ran about 0.5 s late against the approved timing.
