@@ -14,7 +14,6 @@ import shutil
 import subprocess
 import sys
 import tempfile
-from fractions import Fraction
 
 
 def run(cmd: list[str]) -> str:
@@ -29,11 +28,23 @@ MATRIX = {"bt709": "bt709", "smpte170m": "bt601", "bt470bg": "bt601"}
 
 def probe(path: str) -> dict:
     data = json.loads(run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                           "stream=duration,height,r_frame_rate,avg_frame_rate,color_space,color_transfer,color_primaries"
+                           "stream=duration,height,color_space,color_transfer,color_primaries"
                            ":format=duration", "-of", "json", path]))
     v = data["streams"][0]
     v["seconds"] = float(v.get("duration") or data["format"]["duration"])  # mkv has no stream duration
     return v
+
+
+def evenly_paced(path: str) -> bool:
+    """Timestamps, not declared rates: AI clips are often 24 fps snapped to a 60 fps grid (gaps of 33 and
+    50 ms, declared as 60). That is even motion. A real pause or jump puts frames far from their place."""
+    data = json.loads(run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "packet=pts_time",
+                           "-of", "json", path]))
+    times = sorted(float(p["pts_time"]) for p in data["packets"] if "pts_time" in p)
+    if len(times) < 2:
+        sys.exit("need at least two frames")
+    step = (times[-1] - times[0]) / (len(times) - 1)
+    return all(abs(t - times[0] - i * step) <= step for i, t in enumerate(times))
 
 
 def color_args(v: dict) -> tuple[str, list[str]]:
@@ -65,7 +76,7 @@ def main() -> None:
     if os.path.exists(dst):
         sys.exit(f"{dst} already exists")
     info = probe(src)
-    if abs(Fraction(info["r_frame_rate"]) / Fraction(info["avg_frame_rate"]) - 1) > 0.01:
+    if not evenly_paced(src):
         sys.exit("variable frame rate input: convert it to a constant rate first (ffmpeg -fps_mode cfr)")
     matrix, tags = color_args(info)
     with tempfile.TemporaryDirectory(prefix="rife_") as tmp:

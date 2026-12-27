@@ -206,3 +206,14 @@ def test_rife_tags_untagged_input_as_players_assume(tmp_path, fake_rife, size, s
     assert rife_fps.probe(str(src)).get("color_space") in (None, "unknown")
     fake_rife(src, out)
     assert rife_fps.probe(str(out))["color_space"] == space
+
+
+def test_rife_accepts_24_fps_snapped_to_a_60_fps_grid(tmp_path, fake_rife):
+    """How several AI video tools export: declared as 60 fps, 24 real frames per second."""
+    src, out = tmp_path / "ai.mp4", tmp_path / "out.mp4"
+    ff("-f", "lavfi", "-i", "testsrc2=s=320x240:r=24:d=2", "-vf", "settb=1/60,setpts='round(N*2.5)'",
+       "-fps_mode", "passthrough", "-pix_fmt", "yuv420p", src)
+    assert probe(src)["frames"] == 48
+    fake_rife(src, out)
+    assert abs(rife_fps.probe(str(out))["seconds"] - rife_fps.probe(str(src))["seconds"]) < 0.04
+    assert probe(out)["frames"] in (60, 61)

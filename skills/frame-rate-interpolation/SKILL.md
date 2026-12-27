@@ -33,5 +33,6 @@ limbs and on-screen text are where interpolation breaks. Add text after converti
 
 - Every frame is written to disk as PNG. Use it on clips, not on whole films.
 - A clip with cuts inside gets a blended frame at each cut. Split it first.
-- Variable frame rate and HDR input are refused. Phone and screen recordings are often variable.
+- Uneven frame timing and HDR input are refused. Phone and screen recordings are often uneven. AI clips that
+  declare 60 fps but hold 24 evenly spaced frames per second are accepted, with their real duration.
 - The output is 8-bit H.264 yuv420p.
