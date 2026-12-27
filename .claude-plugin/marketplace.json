@@ -1,0 +1,26 @@
+{
+  "name": "ai-video-quality-skills",
+  "owner": {
+    "name": "jhuse25",
+    "url": "https://github.com/jhuse25"
+  },
+  "plugins": [
+    {
+      "name": "ai-video-quality-skills",
+      "source": "./",
+      "description": "Checks and fixes for AI and code-made video: on-screen reading time, gradient banding, clipped words, frame rate judder and the preview frame.",
+      "version": "0.1.0",
+      "license": "MIT",
+      "keywords": [
+        "video",
+        "ai-video",
+        "video-quality",
+        "ffmpeg",
+        "remotion",
+        "subtitles",
+        "banding",
+        "skills"
+      ]
+    }
+  ]
+}
